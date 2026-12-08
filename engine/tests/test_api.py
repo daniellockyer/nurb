@@ -52,6 +52,8 @@ def test_the_documented_vocabulary_is_the_exported_one():
         "fasten",
         "magnet",
         "rubber_feet",
+        "gridfinity_bin",
+        "gridfinity_baseplate",
         "assembly",
         "use",
         "cut_from",

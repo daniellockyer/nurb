@@ -26,6 +26,7 @@ from .feet import rubber_feet  # noqa: E402
 from .gears import center_distance, gear, mesh_angle, pitch_radius, planetary, rack, ring_gear  # noqa: E402
 from .grille import grille  # noqa: E402
 from .grip import grip_pattern, knurl  # noqa: E402
+from .gridfinity import gridfinity_baseplate, gridfinity_bin  # noqa: E402
 from .holes import counterbore, fasten, hole  # noqa: E402
 from .hinges import add_hinge, living_hinge  # noqa: E402
 from .inplace import print_in_place  # noqa: E402
@@ -155,6 +156,8 @@ __all__ = [
     "fasten",
     "magnet",
     "rubber_feet",
+    "gridfinity_bin",
+    "gridfinity_baseplate",
     "assembly",
     "use",
     "cut_from",

@@ -149,6 +149,7 @@ def build(path, overrides=None, draft=False):
     this list is derived, never declared.
     """
     from .gears import TEETH, Teeth
+    from .gridfinity import USED
     from .holes import HARDWARE
     from .measurements import STEPPED
     from .meshpart import ROOT
@@ -165,6 +166,7 @@ def build(path, overrides=None, draft=False):
     stepped = STEPPED.set({})
     teeth = TEETH.set(set())
     hardware = HARDWARE.set([])
+    grid = USED.set([])
     try:
         shape, params, ms = _build(path, overrides, draft)
         if LOG.get():
@@ -175,8 +177,11 @@ def build(path, overrides=None, draft=False):
             # fasten() worked in the part's own frame, so a move the part made of its
             # finished body afterwards counts as a move, like one an assembly makes.
             shape._nurb_hardware = Hardware(HARDWARE.get())
+        if USED.get() and shape is not None:
+            shape._nurb_grid = USED.get()
         return shape, params, ms
     finally:
+        USED.reset(grid)
         HARDWARE.reset(hardware)
         LOG.reset(log)
         STEPPED.reset(stepped)
