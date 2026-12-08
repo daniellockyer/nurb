@@ -35,7 +35,15 @@ export interface PartBuild {
   finished_at: string | null
   error: string | null
   findings: Finding[]
-  stats: { bbox?: [number, number, number]; volume?: number; ms?: number; hardware?: HardwareItem[]; [key: string]: unknown }
+  stats: {
+    bbox?: [number, number, number]
+    volume?: number
+    ms?: number
+    hardware?: HardwareItem[]
+    /** What the part asked of the slicer with print_settings, one line each. */
+    print_settings?: string[]
+    [key: string]: unknown
+  }
   glb_url: string | null
   render_url: string | null
   // One view on a transparent ground, for a library card.

@@ -54,6 +54,7 @@ LABELS = {
     "screw_fit": "screw length",
     "insert_wall": "insert wall",
     "zip_tie_wall": "tie tears out",
+    "vase": "vase outline",
 }
 
 
@@ -133,8 +134,9 @@ RULES = {}
 
 # Judged across several solids rather than per part, so they are not in RULES: how an
 # assembly moves, how a print-in-place set holds apart, what the material makes of a
-# living hinge, the screws and inserts `fasten` placed, and the zip-tie slots. Each still has a label.
-ACROSS = ("motion", "in_place", "living_hinge", "screw_fit", "insert_wall", "zip_tie_wall")
+# living hinge, the screws and inserts `fasten` placed, the zip-tie slots, and a vase
+# part's outline. Each still has a label.
+ACROSS = ("motion", "in_place", "living_hinge", "screw_fit", "insert_wall", "zip_tie_wall", "vase")
 
 
 def rule(name):
@@ -255,18 +257,26 @@ def _run(shape, ctx=None, only=None, stop=None):
             found = [f for f in found if f.rule != "min_wall"] + min_wall(shape - shape._nurb_living_hinge, ctx)
         if not only or "living_hinge" in only:
             found.extend(living(shape, ctx))
-    if getattr(shape, "_nurb_hardware", None) is not None and (not only or "min_wall" in only):
+    if getattr(getattr(shape, "_nurb_print", None), "vase", False) and (not only or "vase" in only):
+        from .printsettings import vase_findings
+
+        found.extend(vase_findings(shape))
+    if getattr(shape, "_nurb_hardware", None) is not None and (not only or {"min_wall", "hole_ceiling"} & set(only)):
         from .builder import placed_hardware
         from .magnets import filled
 
-        # The cover over an embedded magnet is thin on purpose, like a living hinge's strip.
+        # The cover over embedded hardware is thin on purpose, like a living hinge's strip.
         # Measured on what the walls were measured on above: no lettering, no hinge strip.
         hinge = getattr(shape, "_nurb_living_hinge", None)
         placed = placed_hardware(shape)
         solid = filled(blank if hinge is None else blank - hinge, placed)
-        if solid is not None:
+        if solid is not None and (not only or "min_wall" in only):
             # The probes start on the surface too, so the cavity's own faces go as well.
             found = [f for f in found if f.rule != "min_wall"] + min_wall(solid, ctx, probe_shape=filled(cosmetic, placed))
+        if solid is not None and (not only or "hole_ceiling" in only):
+            # An embedded nut's cover is printed onto the nut, so the screw hole through it
+            # has the nut under its rim, not air.
+            found = [f for f in found if f.rule != "hole_ceiling"] + hole_ceiling(solid, ctx)
     return sorted(found, key=lambda f: (f.severity != FAIL, f.rule))
 
 

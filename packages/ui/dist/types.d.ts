@@ -80,10 +80,10 @@ export interface ToolStep {
     output?: string;
 }
 export type BuildStatus = "running" | "passed" | "failed" | "error";
-/** A screw, heat-set insert, nut, magnet, rubber bumper or zip tie, as fasten(), magnet(), rubber_feet() and the zip-tie helpers record it and Settings saves it. */
+/** A screw, heat-set insert, nut, magnet, weight, rubber bumper or zip tie, as fasten(), magnet(), weight(), rubber_feet() and the zip-tie helpers record it and Settings saves it. */
 export interface HardwareItem {
-    kind: "screw" | "insert" | "nut" | "magnet" | "bumper" | "zip_tie";
-    /** The thread, like "M4", a magnet's or bumper's size as sold, like "6x3", "10x5x2" or "12.7x3.6", or a zip tie's width, like "3.6". */
+    kind: "screw" | "insert" | "nut" | "magnet" | "weight" | "bumper" | "zip_tie";
+    /** The thread, like "M4", a magnet's, weight's or bumper's size, like "6x3", "10x5x2" or "12.7x3.6", or a zip tie's width, like "3.6". */
     size: string;
     /** mm: under the head for a socket head, overall for a flat head, and an insert's own. */
     length?: number;

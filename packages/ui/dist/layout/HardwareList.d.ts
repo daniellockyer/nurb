@@ -1,5 +1,6 @@
 import { HardwareItem } from '../types';
-/** True when the person saved this piece of hardware in Settings. */
+/** True when the person saved this piece of hardware in Settings. A weight is whatever heavy
+ * thing fits, washers or coins, so it is never one they are missing. */
 export declare function onHand(item: HardwareItem, saved: HardwareItem[]): boolean;
 export interface HardwareListProps {
     items: HardwareItem[];

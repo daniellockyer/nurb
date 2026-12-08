@@ -55,6 +55,8 @@ def test_the_documented_vocabulary_is_the_exported_one():
         "zip_tie_slot",
         "zip_tie_anchor",
         "cable_clip",
+        "weight",
+        "print_settings",
         "assembly",
         "use",
         "cut_from",

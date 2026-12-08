@@ -1,10 +1,12 @@
 import type { HardwareItem } from "../types"
 
 // The same metal the viewer draws, so a row and the piece on screen read as one thing.
-const METAL = { insert: "#B5893B", screw: "#5A5E66", nut: "#5A5E66", magnet: "#5A5E66", bumper: "#5A5E66", zip_tie: "#5A5E66" } as const
+const METAL = { insert: "#B5893B", screw: "#5A5E66", nut: "#5A5E66", magnet: "#5A5E66", weight: "#5A5E66", bumper: "#5A5E66", zip_tie: "#5A5E66" } as const
 
-/** True when the person saved this piece of hardware in Settings. */
+/** True when the person saved this piece of hardware in Settings. A weight is whatever heavy
+ * thing fits, washers or coins, so it is never one they are missing. */
 export function onHand(item: HardwareItem, saved: HardwareItem[]): boolean {
+  if (item.kind === "weight") return true
   return saved.some(
     (s) =>
       s.kind === item.kind &&
@@ -22,7 +24,7 @@ export interface HardwareListProps {
   onManage?: () => void
 }
 
-// What to buy for this part: one row per distinct screw, insert, nut, magnet, bumper or zip tie, with how many.
+// What to buy for this part: one row per distinct screw, insert, nut, magnet, weight, bumper or zip tie, with how many.
 export default function HardwareList({ items, saved, onManage }: HardwareListProps) {
   return (
     <div className="flex flex-col">
@@ -66,6 +68,6 @@ export function totalHardware(lists: (HardwareItem[] | undefined)[]): HardwareIt
       // A pause height belongs to one part's print, so a project's total drops it.
       rows.set(item.name, row ? { ...row, count: row.count + item.count } : { ...item, note: undefined })
     }
-  const order = { screw: 0, insert: 1, nut: 2, magnet: 3, bumper: 4, zip_tie: 5 }
+  const order = { screw: 0, insert: 1, nut: 2, magnet: 3, weight: 4, bumper: 5, zip_tie: 6 }
   return [...rows.values()].sort((a, b) => order[a.kind] - order[b.kind] || a.name.localeCompare(b.name))
 }
