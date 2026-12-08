@@ -75,6 +75,8 @@ def test_the_documented_vocabulary_is_the_exported_one():
         "print_in_place",
         "add_hinge",
         "living_hinge",
+        "snap_arm",
+        "snap_ring",
         "load_mesh",
         "Mesh",
     }

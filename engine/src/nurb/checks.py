@@ -53,6 +53,8 @@ LABELS = {
     "motion": "jams or rubs",
     "screw_fit": "screw length",
     "insert_wall": "insert wall",
+    "snap_strain": "snap strain",
+    "snap_layers": "snap on layers",
 }
 
 
@@ -132,8 +134,8 @@ RULES = {}
 
 # Judged across several solids rather than per part, so they are not in RULES: how an
 # assembly moves, how a print-in-place set holds apart, what the material makes of a
-# living hinge, and the screws and inserts `fasten` placed. Each still has a label.
-ACROSS = ("motion", "in_place", "living_hinge", "screw_fit", "insert_wall")
+# living hinge, the screws and inserts `fasten` placed, and the snaps. Each still has a label.
+ACROSS = ("motion", "in_place", "living_hinge", "screw_fit", "insert_wall", "snap_strain", "snap_layers")
 
 
 def rule(name):
@@ -217,6 +219,7 @@ def _run(shape, ctx=None, only=None, stop=None):
             from .objects import interference
 
             found.extend(interference(shape, shown))
+        found.extend(_snaps(shape, ctx, only))
         return sorted(found, key=lambda f: (f.severity != FAIL, f.rule))
     # Added lettering has its own rule; engraving still changes structural geometry.
     # Piece count, mesh integrity and printer fit all need the finished part.
@@ -239,6 +242,7 @@ def _run(shape, ctx=None, only=None, stop=None):
         from .holes import insert_findings
 
         found.extend(insert_findings(shape, placed_hardware(shape)))
+    found.extend(_snaps(shape, ctx, only))
     if getattr(shape, "_nurb_living_hinge", None) is not None:
         from .hinges import findings as living
 
@@ -262,6 +266,15 @@ def _run(shape, ctx=None, only=None, stop=None):
             # The probes start on the surface too, so the cavity's own faces go as well.
             found = [f for f in found if f.rule != "min_wall"] + min_wall(solid, ctx, probe_shape=filled(cosmetic, placed))
     return sorted(found, key=lambda f: (f.severity != FAIL, f.rule))
+
+
+def _snaps(shape, ctx, only):
+    """The snaps' own findings, judged on the part they ride on, whole or cut for the bed."""
+    if not getattr(shape, "_nurb_snaps", None):
+        return []
+    from .snaps import findings
+
+    return [f for f in findings(shape, ctx) if not only or f.rule in only]
 
 
 # --- geometry helpers --------------------------------------------------------

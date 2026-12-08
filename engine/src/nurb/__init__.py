@@ -28,6 +28,7 @@ from .grille import grille  # noqa: E402
 from .grip import grip_pattern, knurl  # noqa: E402
 from .holes import counterbore, fasten, hole  # noqa: E402
 from .hinges import add_hinge, living_hinge  # noqa: E402
+from .snaps import snap_arm, snap_ring  # noqa: E402
 from .inplace import print_in_place  # noqa: E402
 from .magnets import magnet  # noqa: E402
 from .measurements import fit_steps, measured  # noqa: E402
@@ -79,6 +80,9 @@ from .text import add_text  # noqa: E402
 # bodies and an axis, so one function covers a lid, a door, a stand and a case.
 # `living_hinge` is here because its strip only lasts in PP or TPU, and the part it
 # returns is tagged so the checks can say so in any other material.
+# `snap_arm` and `snap_ring` are here because a snap sized by eye strains its root past
+# what the plastic stretches and breaks on the first click. The depth comes from the
+# strain rule, and each snap rides on the part so the checks judge it in the project's material.
 # `polish` is here because the doctrine prescribes the algorithm and every project
 # would otherwise write it: chamfer is all or nothing, so one edge that cannot land
 # takes the pass down and the set gets narrowed by hand until it builds.
@@ -170,6 +174,8 @@ __all__ = [
     "print_in_place",
     "add_hinge",
     "living_hinge",
+    "snap_arm",
+    "snap_ring",
     "obstacle",
     "show_with",
     "scanned",
