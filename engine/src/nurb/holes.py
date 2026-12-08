@@ -298,6 +298,10 @@ def hardware_solid(spec):
         from .feet import bumper_solid
 
         return bumper_solid(spec)
+    if spec["kind"] in ("bearing", "pin"):
+        from .bearings import solid
+
+        return solid(spec)
     t = FASTENERS[spec["size"]]
     nominal = float(spec["size"][1:])
     if spec["kind"] == "insert":
@@ -336,6 +340,14 @@ def hardware_name(spec):
         from .feet import bumper_name
 
         return bumper_name(size)
+    if spec["kind"] == "bearing":
+        from .bearings import bearing_name
+
+        return bearing_name(spec)
+    if spec["kind"] == "pin":
+        from .bearings import pin_name
+
+        return pin_name(spec)
     if spec["kind"] == "insert":
         return f"{size} × {spec['length']:g} mm heat-set insert"
     if spec["kind"] == "nut":
@@ -362,7 +374,7 @@ def bill(placed, bed=None):
             pauses.setdefault(key, []).append(pause_height(spec, at, bed(spec, at) if callable(bed) else bed))
     for key, heights in pauses.items():
         rows[key]["note"] = pause_note(heights, rows[key]["count"])
-    order = {"screw": 0, "insert": 1, "nut": 2, "magnet": 3, "bumper": 4}
+    order = {"screw": 0, "insert": 1, "nut": 2, "magnet": 3, "bumper": 4, "bearing": 5, "pin": 6}
     return sorted(rows.values(), key=lambda r: (order[r["kind"]], r["name"]))
 
 

@@ -18,6 +18,7 @@ _b3d = _import_build123d()
 from build123d import *  # noqa: F401,F403  -- geometry vocabulary
 
 from .drawings import add_artwork, artwork  # noqa: E402
+from .bearings import bearing, pin  # noqa: E402
 from .assembly import assembly, cut_from, drive, hinge, obstacle, show_with, use  # noqa: E402
 from .checks import concave_edges, is_convex  # noqa: E402
 from .color import FilamentColor, add_color  # noqa: E402
@@ -155,6 +156,8 @@ __all__ = [
     "fasten",
     "magnet",
     "rubber_feet",
+    "bearing",
+    "pin",
     "assembly",
     "use",
     "cut_from",

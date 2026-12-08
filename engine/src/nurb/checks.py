@@ -53,6 +53,7 @@ LABELS = {
     "motion": "jams or rubs",
     "screw_fit": "screw length",
     "insert_wall": "insert wall",
+    "bearing_wall": "bearing wall",
 }
 
 
@@ -133,7 +134,7 @@ RULES = {}
 # Judged across several solids rather than per part, so they are not in RULES: how an
 # assembly moves, how a print-in-place set holds apart, what the material makes of a
 # living hinge, and the screws and inserts `fasten` placed. Each still has a label.
-ACROSS = ("motion", "in_place", "living_hinge", "screw_fit", "insert_wall")
+ACROSS = ("motion", "in_place", "living_hinge", "screw_fit", "insert_wall", "bearing_wall")
 
 
 def rule(name):
@@ -239,6 +240,11 @@ def _run(shape, ctx=None, only=None, stop=None):
         from .holes import insert_findings
 
         found.extend(insert_findings(shape, placed_hardware(shape)))
+    if getattr(shape, "_nurb_hardware", None) is not None and (not only or "bearing_wall" in only):
+        from .bearings import wall_findings
+        from .builder import placed_hardware
+
+        found.extend(wall_findings(shape, placed_hardware(shape)))
     if getattr(shape, "_nurb_living_hinge", None) is not None:
         from .hinges import findings as living
 
@@ -1410,7 +1416,7 @@ def pin(shape, ctx):
                 "pin",
                 severity,
                 f"a {dia:.1f}mm pin standing {height:.0f}mm, {because}. Thicken it "
-                f"past 5mm, or model the hole and press in a metal pin",
+                f"past 5mm, or cut its hole with pin(at, {max(2, round(dia)):g}, length) and press in a steel dowel pin",
                 plain=f"a printed peg only {dia:.1f}mm across. It prints as a thin "
                 "tube and snaps off at the base",
                 value=round(dia, 1),

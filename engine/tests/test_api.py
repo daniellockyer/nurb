@@ -52,6 +52,8 @@ def test_the_documented_vocabulary_is_the_exported_one():
         "fasten",
         "magnet",
         "rubber_feet",
+        "bearing",
+        "pin",
         "assembly",
         "use",
         "cut_from",
