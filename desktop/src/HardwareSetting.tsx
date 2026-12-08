@@ -40,6 +40,7 @@ export default function HardwareSetting({ onCount }: { onCount?: (count: number)
   const [across, setAcross] = useState("");
   const [wide, setWide] = useState("");
   const [thick, setThick] = useState("");
+  const [ring, setRing] = useState("");
 
   const take = (list: HardwareItem[]) => {
     setItems(list);
@@ -80,7 +81,7 @@ export default function HardwareSetting({ onCount }: { onCount?: (count: number)
       () =>
         saveHardware({
           kind,
-          size: kind === "magnet" ? magnetSize : kind === "bumper" ? bumperSize : size,
+          size: kind === "magnet" ? magnetSize : kind === "bumper" ? bumperSize : kind === "oring" ? ring : size,
           ...(kind === "screw" || kind === "insert" ? { length: Number(length) || undefined } : {}),
           ...(kind === "insert" ? { od: Number(od) || undefined, hole: Number(hole) || undefined } : {}),
           ...(kind === "screw" ? { head } : {}),
@@ -93,12 +94,15 @@ export default function HardwareSetting({ onCount }: { onCount?: (count: number)
         setAcross("");
         setWide("");
         setThick("");
+        setRing("");
       },
     );
 
   const odNumber = Number(od);
   const preview =
-    kind === "magnet"
+    kind === "oring"
+      ? `${ring.trim() || "?"} O-ring`
+      : kind === "magnet"
       ? `${magnetSize.split("x").join(" × ")} mm ${shape} magnet`
       : kind === "bumper"
       ? `${bumperSize.split("x").join(" × ")} mm rubber bumper`
@@ -154,12 +158,17 @@ export default function HardwareSetting({ onCount }: { onCount?: (count: number)
               { value: "nut", label: "Nut" },
               { value: "magnet", label: "Magnet" },
               { value: "bumper", label: "Bumper" },
+              { value: "oring", label: "O-ring" },
             ]}
             value={kind}
             onValueChange={(next) => setKind(next as Kind)}
           />
           <div className="flex flex-wrap items-end gap-2">
-            {kind === "magnet" ? (
+            {kind === "oring" ? (
+              <Field label="Size" width="w-32">
+                <input className={field} value={ring} placeholder="AS568-030" onChange={(e) => setRing(e.target.value)} />
+              </Field>
+            ) : kind === "magnet" ? (
               <>
                 <Field label="Shape" width="w-24">
                   <select className={field} value={shape} onChange={(e) => setShape(e.target.value as "round" | "block")}>
@@ -247,6 +256,7 @@ export default function HardwareSetting({ onCount }: { onCount?: (count: number)
             {kind === "insert" ? " Most bags list thread, length and width. Leave the hole empty and nurb uses 0.4 mm under the width." : ""}
             {kind === "magnet" ? " The bag lists it like 6x3 for round or 10x5x2 for a block." : ""}
             {kind === "bumper" ? " The bag lists diameter and height, like 12.7 × 3.6 mm for a 3M SJ5312." : ""}
+            {kind === "oring" ? " Write an AS568 number like AS568-030, or a metric ring as inside diameter by thickness, like 20x2." : ""}
           </p>
         </form>
       ) : (
