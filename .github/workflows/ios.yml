@@ -29,18 +29,30 @@ jobs:
         run: |
           udid=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for r in json.load(sys.stdin)['devices'].values() for d in r if d['name'].startswith('iPhone')))")
           echo "SIM=$udid" >>"$GITHUB_ENV"
-          xcrun simctl list runtimes
-          xcrun simctl list devices available | grep -B20 "$udid" | grep -E '^--|'"$udid"
-      - name: Where the caches are before
+          echo "SIM_DIR=$HOME/Library/Developer/CoreSimulator/Devices/$udid" >>"$GITHUB_ENV"
+          echo "SIM_KEY=simulator-$ImageOS-$ImageVersion-$udid" >>"$GITHUB_ENV"
+      # A fresh simulator spends minutes on first-boot work after it reports booted,
+      # and the device's folder keeps the result. Restored, the runner skips it.
+      - uses: actions/cache/restore@v4
+        id: simulator
+        with:
+          path: ${{ env.SIM_DIR }}
+          key: ${{ env.SIM_KEY }}
+      - name: Boot the simulator
         run: |
-          for d in /Library/Developer/CoreSimulator/Caches ~/Library/Developer/CoreSimulator/Caches "$HOME/Library/Developer/CoreSimulator/Devices/$SIM"; do echo "== $d"; sudo du -sh "$d"/* 2>&1 | head -20; done
-      - name: Build the dyld cache
-        run: time xcrun simctl runtime dyld_shared_cache update --all
-      - name: Boot
-        run: time xcrun simctl bootstatus "$SIM" -b
-      - name: Where the caches are after
-        run: |
-          for d in /Library/Developer/CoreSimulator/Caches ~/Library/Developer/CoreSimulator/Caches "$HOME/Library/Developer/CoreSimulator/Devices/$SIM"; do echo "== $d"; sudo du -sh "$d"/* 2>&1 | head -20; done
-          sudo find /Library/Developer/CoreSimulator/Caches ~/Library/Developer/CoreSimulator/Caches -maxdepth 4 -mmin -30 2>/dev/null | head -30
+          killall -9 com.apple.CoreSimulator.CoreSimulatorService 2>/dev/null || true
+          time xcrun simctl bootstatus "$SIM" -b
+          du -sh "$SIM_DIR"
+          top -l 2 -o cpu -n 15 -stats pid,command,cpu,time | tail -17
       - name: Test
         run: xcodebuild test -project ios/nurb.xcodeproj -scheme nurb -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO
+      - name: Shut the simulator down to save it
+        if: steps.simulator.outputs.cache-hit != 'true'
+        run: |
+          xcrun simctl shutdown "$SIM"
+          du -sh "$SIM_DIR"
+      - uses: actions/cache/save@v4
+        if: steps.simulator.outputs.cache-hit != 'true'
+        with:
+          path: ${{ env.SIM_DIR }}
+          key: ${{ env.SIM_KEY }}
