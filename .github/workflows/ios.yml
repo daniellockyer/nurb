@@ -41,16 +41,12 @@ jobs:
       - name: Boot the simulator
         run: |
           killall -9 com.apple.CoreSimulator.CoreSimulatorService 2>/dev/null || true
-          time xcrun simctl bootstatus "$SIM" -b
-          du -sh "$SIM_DIR"
-          top -l 2 -o cpu -n 15 -stats pid,command,cpu,time | tail -17
+          xcrun simctl bootstatus "$SIM" -b
       - name: Test
         run: xcodebuild test -project ios/nurb.xcodeproj -scheme nurb -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO
       - name: Shut the simulator down to save it
         if: steps.simulator.outputs.cache-hit != 'true'
-        run: |
-          xcrun simctl shutdown "$SIM"
-          du -sh "$SIM_DIR"
+        run: xcrun simctl shutdown "$SIM"
       - uses: actions/cache/save@v4
         if: steps.simulator.outputs.cache-hit != 'true'
         with:
