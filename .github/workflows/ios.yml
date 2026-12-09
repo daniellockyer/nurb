@@ -32,7 +32,7 @@ jobs:
           echo "SIM=$udid" >>"$GITHUB_ENV"
           xcrun simctl boot "$udid"
       - name: Build
-        run: xcodebuild build-for-testing -project ios/nurb.xcodeproj -scheme nurb -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO
+        run: xcodebuild build-for-testing -project ios/nurb.xcodeproj -scheme nurb -destination "generic/platform=iOS Simulator" -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO
       - name: Wait for the simulator
         run: xcrun simctl bootstatus "$SIM" -b
       - name: Test
