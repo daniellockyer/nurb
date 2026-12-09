@@ -29,5 +29,26 @@ jobs:
         run: |
           udid=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for r in json.load(sys.stdin)['devices'].values() for d in r if d['name'].startswith('iPhone')))")
           echo "SIM=$udid" >>"$GITHUB_ENV"
+          echo "SIM_DIR=$HOME/Library/Developer/CoreSimulator/Devices/$udid" >>"$GITHUB_ENV"
+          echo "SIM_KEY=simulator-$ImageOS-$ImageVersion-$udid" >>"$GITHUB_ENV"
+      # A fresh simulator spends minutes on first-boot work after it reports booted,
+      # and the device's folder keeps the result. Restored, the runner skips it.
+      - uses: actions/cache/restore@v4
+        id: simulator
+        with:
+          path: ${{ env.SIM_DIR }}
+          key: ${{ env.SIM_KEY }}
+      - name: Boot the simulator
+        run: |
+          killall -9 com.apple.CoreSimulator.CoreSimulatorService 2>/dev/null || true
+          xcrun simctl bootstatus "$SIM" -b
       - name: Test
         run: xcodebuild test -project ios/nurb.xcodeproj -scheme nurb -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO
+      - name: Shut the simulator down to save it
+        if: steps.simulator.outputs.cache-hit != 'true'
+        run: xcrun simctl shutdown "$SIM"
+      - uses: actions/cache/save@v4
+        if: steps.simulator.outputs.cache-hit != 'true'
+        with:
+          path: ${{ env.SIM_DIR }}
+          key: ${{ env.SIM_KEY }}
