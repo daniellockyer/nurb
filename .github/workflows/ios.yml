@@ -29,5 +29,18 @@ jobs:
         run: |
           udid=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for r in json.load(sys.stdin)['devices'].values() for d in r if d['name'].startswith('iPhone')))")
           echo "SIM=$udid" >>"$GITHUB_ENV"
+          xcrun simctl list runtimes
+          xcrun simctl list devices available | grep -B20 "$udid" | grep -E '^--|'"$udid"
+      - name: Where the caches are before
+        run: |
+          for d in /Library/Developer/CoreSimulator/Caches ~/Library/Developer/CoreSimulator/Caches "$HOME/Library/Developer/CoreSimulator/Devices/$SIM"; do echo "== $d"; sudo du -sh "$d"/* 2>&1 | head -20; done
+      - name: Build the dyld cache
+        run: time xcrun simctl runtime dyld_shared_cache update --all
+      - name: Boot
+        run: time xcrun simctl bootstatus "$SIM" -b
+      - name: Where the caches are after
+        run: |
+          for d in /Library/Developer/CoreSimulator/Caches ~/Library/Developer/CoreSimulator/Caches "$HOME/Library/Developer/CoreSimulator/Devices/$SIM"; do echo "== $d"; sudo du -sh "$d"/* 2>&1 | head -20; done
+          sudo find /Library/Developer/CoreSimulator/Caches ~/Library/Developer/CoreSimulator/Caches -maxdepth 4 -mmin -30 2>/dev/null | head -30
       - name: Test
         run: xcodebuild test -project ios/nurb.xcodeproj -scheme nurb -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO
