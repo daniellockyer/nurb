@@ -44,15 +44,27 @@ jobs:
       - run: uv sync --locked --all-extras --dev
         working-directory: engine
 
-      # The `/` route test wants the real page, not the "not built" branch of it.
+      # The `/` route test wants the real page, not the "not built" branch of it. The
+      # page is the same on every OS, so one cached build serves all the shards and
+      # Node only comes in when the page or the UI it imports has changed.
+      - uses: actions/cache@v4
+        id: workbench
+        with:
+          path: engine/src/nurb/workbench
+          key: workbench-${{ hashFiles('packages/workbench/**', 'packages/ui/**', 'package-lock.json') }}
+          enableCrossOsArchive: true
+
       - uses: actions/setup-node@v4
+        if: steps.workbench.outputs.cache-hit != 'true'
         with:
           node-version: 22
           cache: npm
 
       - run: npm ci
+        if: steps.workbench.outputs.cache-hit != 'true'
 
       - run: npm run build --workspace packages/workbench
+        if: steps.workbench.outputs.cache-hit != 'true'
 
       # The suite is CPU-bound OCCT builds and parallelizes almost perfectly: -n auto
       # cut it 3x on a laptop and the runner has four cores. worksteal keeps one slow
